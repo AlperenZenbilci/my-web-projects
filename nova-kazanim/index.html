@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Kazanım | Disiplin Panosu</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <style>
+        /* 🔥 1) SAYFANIN GENEL YAPISI (Tüm Projenin Omurgası) */
+        :root {
+            /* Çok koyu lacivert/siyah */
+            --bg: #0B0F17; 
+            /* Kartlar ve Modallar için */
+            --card: #141A25; 
+            /* Altın vurgu rengi */
+            --accent: #FFC550; 
+            --accent-hover: #e6b03c;
+            /* Ana metin beyaz */
+            --text: #F8F9FA; 
+            /* Sessiz metin ve çizgiler */
+            --muted: #6C757D;
+            --border: rgba(255,255,255,0.08);
+        }
+    
+        /* Sans-Serif ve Tok fontlar */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+        
+        /* Global Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+    
+        /* Genel Bölüm Stilleri */
+        section {
+            padding: 100px 0;
+        }
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 52px;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        .section-subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 18px;
+            margin-bottom: 60px;
+        }
+    
+        /* Buton Minimalizmi */
+        .btn-primary {
+            display: inline-block;
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 14px 40px;
+            border-radius: 4px; /* Keskin köşeler */
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255,197,80,0.3);
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: var(--accent-hover);
+            box-shadow: 0 8px 25px rgba(255,197,80,0.4);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+    
+        /* 🔥 2) HEADER (Üst Çubuk) */
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: 80px; /* Başlangıçta 80px */
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; background: rgba(11,15,23,0.9);
+            backdrop-filter: blur(8px); z-index: 1000; transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        header.scrolled {
+            height: 60px; /* Sayfa kayınca 60px */
+            background: rgba(11,15,23,0.95);
+        }
+        /* Sol: NOVA KAZANIM yazısı */
+        .logo {
+            font-family: 'Inter', sans-serif; 
+            font-size: 22px; 
+            font-weight: 700;
+            letter-spacing: 2px; /* Harf aralığı hafif geniş */
+            color: var(--text);
+            text-decoration: none;
+            transition: font-size 0.3s, letter-spacing 0.3s;
+        }
+        header.scrolled .logo {
+            font-size: 18px; /* Logo ufalır */
+            letter-spacing: 1px;
+        }
+        /* Sağ: Minimal Hamburger Menü */
+        .hamburger { 
+            width: 25px; height: 18px; 
+            position: relative; cursor: pointer; 
+            padding: 0; /* Butona dönüştü, padding kalktı */
+            border: none; background: none;
+        }
+        .hamburger span {
+            display: block; height: 2px; width: 100%; 
+            background: var(--accent); /* Minimal çizgi */
+            border-radius: 1px; transition: 0.3s; 
+            position: absolute; left: 0;
+        }
+        .hamburger span:nth-child(1){top:0}
+        .hamburger span:nth-child(2){top:8px}
+        .hamburger span:nth-child(3){top:16px}
+        .hamburger.active span:nth-child(1){ transform: translateY(8px) rotate(45deg); }
+        .hamburger.active span:nth-child(2){ opacity: 0; }
+        .hamburger.active span:nth-child(3){ transform: translateY(-8px) rotate(-45deg); }
+    
+        /* 🔥 3) HERO (Ana Giriş Bölümü) */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; position: relative;
+            background: var(--bg);
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.05"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.8"/></svg>');
+            background-size: cover;
+            opacity: 0.3; /* Premium hava */
+        }
+        .hero-content { 
+            position: relative; z-index: 2; max-width: 700px; padding: 0 20px; 
+        }
+        .hero h1 {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(38px, 6vw, 68px); /* Büyük değil, ama sert */
+            line-height: 1.2;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+    
+        /* 🔥 4) ANA MENÜ PANELİ (Hamburger açılınca) */
+        .menu {
+            position: fixed; top: 0; right: -100%; width: 350px; 
+            height: 100vh; background: var(--card); 
+            z-index: 2000; padding: 120px 40px 40px; 
+            transition: right 0.4s ease;
+            border-left: 1px solid var(--border);
+            overflow-y: auto; 
+        }
+        .menu.open { right: 0; }
+        .menu a {
+            display: flex; align-items: center; color: var(--text); 
+            font-size: 1.2rem; font-weight: 500;
+            margin-bottom: 25px; text-decoration: none;
+            padding: 10px 0;
+            border-left: 3px solid transparent; 
+            transition: all 0.2s;
+        }
+        .menu a i { margin-right: 15px; font-size: 1.3rem; color: var(--muted); }
+        .menu a:hover { color: var(--accent); border-left-color: var(--accent); }
+        .menu a:hover i { color: var(--accent); }
+        
+        #loginBtnMenu {
+            background: var(--accent); color: var(--bg) !important; 
+            padding: 15px 25px; border-radius: 4px; margin-top: 40px;
+            justify-content: center; font-weight: bold;
+            border-left: none !important;
+            cursor: pointer;
+        }
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1500;
+        }
+        .overlay.active { opacity: 1; pointer-events: all; }
+    
+        /* 🔥 5) ÜÇ KARTLIK ANA BLOK */
+        .cards {
+            display: flex; gap: 20px; 
+            padding: 60px 5%; 
+            flex-wrap: wrap; justify-content: center;
+            background: #090c13; 
+        }
+        .card {
+            background: var(--card);
+            border-radius: 4px; 
+            padding: 25px; 
+            width: 32%; 
+            text-align: left;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        .card h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .card p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.5;
+            font-style: italic;
+        }
+    
+        /* 🔥 6) BÖLÜMLERİN TEK TEK GÖRÜNÜMÜ - GENEL STİL */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Zihin Atölyesi */
+        .mind-lab { background: var(--bg); padding-top: 140px; }
+        .notes-list { 
+            display: flex; flex-direction: column; gap: 12px; 
+            margin-top: 30px;
+        }
+        .note-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0; 
+            padding: 20px 25px;
+            transition: all 0.3s;
+            border-left: 4px solid var(--muted);
+            cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .note-item:hover {
+            border-color: var(--accent);
+            border-left-color: var(--accent);
+            background: #171f2c;
+        }
+        .note-item h4 {
+            font-size: 18px;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .note-item p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .delete-note-btn {
+            background: none; border: none; color: #FF4444; cursor: pointer;
+            font-size: 1.1rem; opacity: 0.6; transition: opacity 0.2s;
+        }
+        .delete-note-btn:hover { opacity: 1; }
+    
+        /* Hedef Takibi (Disiplin Panosu) */
+        .dashboard { background: var(--bg); padding-top: 140px; }
+        .goal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .goal-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 5px; 
+        }
+        .goal-card[data-difficulty="Zor"]::before    { background: #FF4444; } 
+        .goal-card[data-difficulty="Orta"]::before  { background: var(--accent); } 
+        .goal-card[data-difficulty="Kolay"]::before { background: #666; } 
+        
+        .goal-info { flex-grow: 1; padding-left: 15px; }
+        .goal-info h4 { font-size: 18px; margin-bottom: 4px; }
+        .goal-info p { font-size: 14px; color: var(--muted); }
+
+        .toggle {
+            width: 50px; height: 26px; border-radius: 4px;
+            background: var(--muted); position: relative; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle::after {
+            content: ''; position: absolute; width: 18px; height: 18px;
+            top: 4px; left: 4px; background: var(--bg); border-radius: 2px;
+            transition: transform 0.2s;
+        }
+        .toggle[data-done="true"] { background: var(--accent); }
+        .toggle[data-done="true"]::after { background: var(--bg); transform: translateX(24px); }
+
+        .add-goal-area input, .add-goal-area select {
+            background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 10px; border-radius: 4px; margin-bottom: 10px;
+            width: 100%;
+        }
+        .add-goal-area .btn-primary { width: 100%; }
+    
+        /* Düşünce Paylaşımı (Zihin Defteri) */
+        .thoughts-section { background: var(--bg); padding-top: 140px; }
+        .share-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        #thoughtInput {
+            background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 15px; border-radius: 4px; width: 100%; height: 100px;
+            resize: none; font-size: 16px; font-weight: 500; margin-bottom: 10px;
+        }
+        .publish-btn {
+            background: var(--accent); color: var(--bg); border-radius: 4px;
+            box-shadow: none; float: right; padding: 10px 25px;
+        }
+        .thoughts-list {
+            margin-top: 20px;
+        }
+        .thought {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .thought-line {
+            width: 3px; height: auto; margin-right: 15px; flex-shrink: 0;
+            border-radius: 1px;
+        }
+        .thought-content {
+            flex-grow: 1;
+        }
+        .thought-content p {
+            font-size: 15px; margin-bottom: 8px; color: var(--text);
+        }
+        .thought-content small {
+            color: var(--muted); font-size: 12px; font-style: italic;
+        }
+        .thought[data-category="Gelişim"] .thought-line { background: var(--accent); }
+        .thought[data-category="Disiplin"] .thought-line { background: #FF4444; }
+        .thought[data-category="Motivasyon"] .thought-line { background: #00E7FF; }
+        .thought[data-category="Genel"] .thought-line { background: #6C757D; }
+
+        /* 🔥 7) ALT KISIM (FOOTER) */
+        .site-footer {
+            background: #000;
+            padding: 40px 5%;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .footer-logo {
+            font-family: 'Inter', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .copyright {
+            color: #444;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .footer-links a {
+            color: var(--muted);
+            font-size: 14px;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+        .social-icons a {
+            color: var(--muted);
+            font-size: 18px;
+            margin: 0 8px;
+            transition: color 0.2s;
+        }
+        .social-icons a:hover {
+            color: var(--accent);
+        }
+
+        /* Modal Stilleri */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+            z-index: 3000; display: none; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 30px; border-radius: 4px; max-width: 500px; width: 90%;
+            position: relative;
+        }
+        .modal-content h3 {
+            color: var(--accent); font-size: 24px; margin-bottom: 20px;
+        }
+        .close-btn {
+            position: absolute; top: 15px; right: 15px; background: none; border: none;
+            color: var(--muted); font-size: 20px; cursor: pointer;
+        }
+    
+        /* 🔥 8) MOBİL TASARIM */
+        @media (max-width: 900px) {
+            .cards {
+                flex-direction: column; 
+                gap: 15px;
+                padding: 40px 5%;
+            }
+            .card {
+                width: 100%; 
+                text-align: left;
+            }
+            .menu {
+                width: 100%; 
+                min-width: 100%;
+            }
+            .hero h1 {
+                font-size: 32px;
+                letter-spacing: 1px;
+            }
+            .btn-primary {
+                width: 100%; 
+            }
+            .section-title {
+                font-size: 40px;
+            }
+            .goal-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header">
+        <a href="#hero" class="logo">NOVA KAZANIM</a>
+        <button class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <div class="overlay" id="overlay"></div>
+    <nav class="menu" id="menu">
+        <a href="#mind-lab"><i class="fa-solid fa-brain"></i> Kişisel Gelişim Notları</a>
+        <a href="#archive"><i class="fa-solid fa-fire-flame-curved"></i> Motivasyon Arşivi (Kıvılcım Odası)</a>
+        <a href="#principles"><i class="fa-solid fa-book-skull"></i> Disiplin Rehberi (Demir Prensipler)</a>
+        <a href="#dashboard"><i class="fa-solid fa-list-check"></i> Hedef Takibi (Disiplin Panosu)</a>
+        <a href="#thoughts-section"><i class="fa-solid fa-feather-pointed"></i> Düşünce Paylaşımı (Zihin Defteri)</a>
+        <a href="#" id="loginBtnMenu"><i class="fa-solid fa-user-lock"></i> Giriş / Üye Ol</a>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1>Disiplin, motivasyonun gelmesini beklemez.</h1>
+            <a href="#dashboard" class="btn-primary">Başla &rarr;</a>
+        </div>
+    </section>
+
+    <div class="cards">
+        <div class="card" onclick="document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });">
+            <h3>DISIPLIN</h3>
+            <p>Günlük görevler, zincir kırma, mikro alışkanlıklar.</p>
+        </div>
+        <div class="card" onclick="document.getElementById('mind-lab').scrollIntoView({ behavior: 'smooth' });">
+            <h3>ZİHİN NOTLARI</h3>
+            <p>Kısa fikirler, çarpıcı cümleler ve içgörüler.</p>
+        </div>
+        <div class="card" onclick="document.getElementById('thoughts-section').scrollIntoView({ behavior: 'smooth' });">
+            <h3>PAYLAŞIM</h3>
+            <p>Kullanıcıların kısa paylaşımları ve zihin defteri.</p>
+        </div>
+    </div>
+
+    <section class="dashboard" id="dashboard">
+        <div class="container">
+            <h2 class="section-title">Hedef Takibi</h2>
+            <p class="section-subtitle">Disiplin Panosu: Somut, Ölçülebilir ve Tavizsiz Adımlar.</p>
+            
+            <div class="add-goal-area grid-3">
+                <input type="text" id="goalTitle" placeholder="Hedef Başlığı (Örn: Günde 1 Saat Kodlama)">
+                <select id="goalDifficulty">
+                    <option value="Kolay">Kolay (Hafif Direnç)</option>
+                    <option value="Orta">Orta (Mücadele Gerektirir)</option>
+                    <option value="Zor">Zor (Zincir Kırma)</option>
+                </select>
+                <button id="addGoalBtn" class="btn-primary">HEDEFİ EKLE</button>
+            </div>
+
+            <div id="goalsList" class="notes-list" style="margin-top: 20px;"></div>
+        </div>
+    </section>
+
+    <section class="mind-lab" id="mind-lab">
+        <div class="container">
+            <h2 class="section-title">Kişisel Gelişim Notları</h2>
+            <p class="section-subtitle">Zihin Atölyesi: İçgörülerini Kaydet and Analiz Et.</p>
+            
+            <div class="add-goal-area grid-3" style="grid-template-columns: 1fr 100px;">
+                <input type="text" id="noteContent" placeholder="Yeni bir içgörü veya not girin...">
+                <button id="addNoteBtn" class="btn-primary" style="width: auto;">NOT EKLE</button>
+            </div>
+
+            <div id="notesList" class="notes-list"></div>
+        </div>
+    </section>
+    
+    <section class="thoughts-section" id="thoughts-section">
+        <div class="container">
+            <h2 class="section-title">Düşünce Paylaşımı</h2>
+            <p class="section-subtitle">Zihin Defteri: Kısa, Vurucu Fikirler ve Yorumlar.</p>
+
+            <div class="share-box">
+                <textarea id="thoughtInput" placeholder="Kısa, çarpıcı düşüncenizi buraya yazın... (Maksimum 140 karakter)"></textarea>
+                <select id="thoughtCategory" style="float: left; width: 150px; padding: 10px; margin-top: 5px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+                    <option value="Gelişim">Gelişim</option>
+                    <option value="Disiplin">Disiplin</option>
+                    <option value="Motivasyon">Motivasyon</option>
+                    <option value="Genel">Genel</option>
+                </select>
+                <button id="publishThoughtBtn" class="publish-btn btn-primary">PAYLAŞ</button>
+                <div style="clear: both;"></div>
+            </div>
+
+            <div id="thoughtsList" class="thoughts-list"></div>
+        </div>
+    </section>
+
+    <section id="archive" style="padding-top: 80px;">
+        <div class="container">
+            <h2 class="section-title">Motivasyon Arşivi</h2>
+            <p class="section-subtitle" style="margin-bottom: 20px;">Kıvılcım Odası: Kısa, Vurucu Cümleler.</p>
+            <div class="grid-3" style="min-height: 200px; text-align: center; color: var(--muted); border: 1px dashed var(--border); align-items: center; justify-content: center; padding: 20px;">
+                <p>İçerik Geliştirme Aşamasında: Tıpkı zihnini geliştirdiğin gibi, bu bölüm de zamanla dolacak.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="principles" style="padding-top: 80px;">
+        <div class="container">
+            <h2 class="section-title">Disiplin Rehberi</h2>
+            <p class="section-subtitle" style="margin-bottom: 20px;">Demir Prensipler: Teoriler, Teknikler ve Çelik Adımlar.</p>
+             <div class="grid-3" style="min-height: 200px; text-align: center; color: var(--muted); border: 1px dashed var(--border); align-items: center; justify-content: center; padding: 20px;">
+                <p>İçerik Geliştirme Aşamasında: Teori, uygulamadan önce netleşmelidir.</p>
+            </div>
+        </div>
+    </section>
+    
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-logo">NOVA KAZANIM</div>
+            <div class="footer-links">
+                <a href="#">Hakkında</a> | 
+                <a href="#">Gizlilik</a> | 
+                <a href="#">İletişim</a>
+            </div>
+            <div class="social-icons" style="margin-top: 10px;">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+            <p class="copyright">© 2026 Nova Kazanım. Tüm hakları gizlidir.</p>
+        </div>
+    </footer>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="document.getElementById('authModal').style.display='none';">&times;</button>
+            <h3>GİRİŞ / ÜYE OL</h3>
+            <p style="color: var(--muted); margin-bottom: 20px;">Giriş, bu sistemin tam potansiyeline ulaşmak için bir sonraki adımdır. Şu anlık yerel depolama kullanılıyor.</p>
+            <input type="email" placeholder="E-Posta" style="width: 100%; padding: 10px; margin-bottom: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+            <input type="password" placeholder="Şifre" style="width: 100%; padding: 10px; margin-bottom: 20px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px;">
+            <button class="btn-primary" style="width: 100%; background: #00E7FF; color: var(--bg);">KAZANIM SİSTEMİNE GİRİŞ</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const goalsList = document.getElementById('goalsList');
+            const goalTitleInput = document.getElementById('goalTitle');
+            const goalDifficultySelect = document.getElementById('goalDifficulty');
+            const addGoalBtn = document.getElementById('addGoalBtn');
+
+            const notesListElement = document.getElementById('notesList');
+            const noteContentInput = document.getElementById('noteContent');
+            const addNoteBtn = document.getElementById('addNoteBtn');
+
+            const thoughtsListElement = document.getElementById('thoughtsList');
+            const thoughtInput = document.getElementById('thoughtInput');
+            const thoughtCategorySelect = document.getElementById('thoughtCategory');
+            const publishThoughtBtn = document.getElementById('publishThoughtBtn');
+
+            const GOALS_KEY = 'novaKazanımGoals';
+            const NOTES_KEY = 'novaKazanımNotes';
+            const THOUGHTS_KEY = 'novaKazanımThoughts';
+
+            const saveToStorage = (key, data) => {
+                localStorage.setItem(key, JSON.stringify(data));
+            };
+
+            const loadFromStorage = (key) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : [];
+            };
+
+            // --- HEDEFLER (DİSİPLİN PANOSU) MANTIĞI ---
+            let goals = loadFromStorage(GOALS_KEY);
+
+            const renderGoals = () => {
+                goalsList.innerHTML = '';
+                goals.forEach(goal => {
+                    const goalElement = document.createElement('div');
+                    goalElement.className = 'goal-card';
+                    goalElement.setAttribute('data-difficulty', goal.difficulty);
+
+                    const toggle = document.createElement('div');
+                    toggle.className = 'toggle';
+                    toggle.setAttribute('data-done', goal.done);
+                    toggle.onclick = () => toggleGoal(goal.id);
+
+                    const info = document.createElement('div');
+                    info.className = 'goal-info';
+                    info.innerHTML = `
+                        <h4>${goal.title}</h4>
+                        <p>Zorluk: <strong>${goal.difficulty}</strong> | Eklenme: ${goal.date}</p>
+                    `;
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    deleteBtn.className = 'delete-note-btn';
+                    deleteBtn.style.color = 'var(--muted)';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteGoal(goal.id);
+                    };
+
+                    goalElement.appendChild(toggle);
+                    goalElement.appendChild(info);
+                    goalElement.appendChild(deleteBtn);
+                    goalsList.appendChild(goalElement);
+                });
+            };
+
+            const toggleGoal = (id) => {
+                const goalIndex = goals.findIndex(g => g.id === id);
+                if (goalIndex !== -1) {
+                    goals[goalIndex].done = !goals[goalIndex].done;
+                    saveToStorage(GOALS_KEY, goals);
+                    renderGoals();
+                }
+            };
+
+            const deleteGoal = (id) => {
+                goals = goals.filter(g => g.id !== id);
+                saveToStorage(GOALS_KEY, goals);
+                renderGoals();
+            };
+
+            addGoalBtn.addEventListener('click', () => {
+                const title = goalTitleInput.value.trim();
+                const difficulty = goalDifficultySelect.value;
+                if (title) {
+                    const newGoal = {
+                        id: Date.now(),
+                        title: title,
+                        difficulty: difficulty,
+                        done: false,
+                        date: new Date().toLocaleDateString('tr-TR')
+                    };
+                    goals.push(newGoal);
+                    saveToStorage(GOALS_KEY, goals);
+                    goalTitleInput.value = '';
+                    renderGoals();
+                }
+            });
+            
+            // --- KİŞİSEL GELİŞİM NOTLARI MANTIĞI ---
+            let notes = loadFromStorage(NOTES_KEY);
+
+            const renderNotes = () => {
+                notesListElement.innerHTML = '';
+                notes.forEach(note => {
+                    const noteElement = document.createElement('div');
+                    noteElement.className = 'note-item';
+                    noteElement.innerHTML = `
+                        <div>
+                            <h4>${note.content}</h4>
+                            <p>Eklenme: ${note.date}</p>
+                        </div>
+                    `;
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    deleteBtn.className = 'delete-note-btn';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteNote(note.id);
+                    };
+
+                    noteElement.appendChild(deleteBtn);
+                    notesListElement.appendChild(noteElement);
+                });
+            };
+
+            const deleteNote = (id) => {
+                notes = notes.filter(n => n.id !== id);
+                saveToStorage(NOTES_KEY, notes);
+                renderNotes();
+            };
+
+            addNoteBtn.addEventListener('click', () => {
+                const content = noteContentInput.value.trim();
+                if (content) {
+                    const newNote = {
+                        id: Date.now(),
+                        content: content,
+                        date: new Date().toLocaleDateString('tr-TR')
+                    };
+                    notes.unshift(newNote);
+                    saveToStorage(NOTES_KEY, notes);
+                    noteContentInput.value = '';
+                    renderNotes();
+                }
+            });
+
+            // --- DÜŞÜNCE PAYLAŞIMI MANTIĞI ---
+            let thoughts = loadFromStorage(THOUGHTS_KEY);
+
+            const renderThoughts = () => {
+                thoughtsListElement.innerHTML = '';
+                thoughts.forEach(thought => {
+                    const thoughtElement = document.createElement('div');
+                    thoughtElement.className = 'thought';
+                    thoughtElement.setAttribute('data-category', thought.category);
+                    thoughtElement.innerHTML = `
+                        <div class="thought-line"></div>
+                        <div class="thought-content">
+                            <p>${thought.content}</p>
+                            <small>Kategori: ${thought.category} | Tarih: ${thought.date}</small>
+                        </div>
+                    `;
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    deleteBtn.className = 'delete-note-btn';
+                    deleteBtn.style.marginLeft = '10px';
+                    deleteBtn.onclick = () => deleteThought(thought.id);
+
+                    thoughtElement.appendChild(deleteBtn);
+                    thoughtsListElement.appendChild(thoughtElement);
+                });
+            };
+
+            const deleteThought = (id) => {
+                thoughts = thoughts.filter(t => t.id !== id);
+                saveToStorage(THOUGHTS_KEY, thoughts);
+                renderThoughts();
+            };
+
+            publishThoughtBtn.addEventListener('click', () => {
+                const content = thoughtInput.value.trim();
+                const category = thoughtCategorySelect.value;
+                if (content) {
+                    if (content.length > 140) {
+                        alert('Düşünceniz 140 karakterden uzun olamaz!');
+                        return;
+                    }
+                    const newThought = {
+                        id: Date.now(),
+                        content: content,
+                        category: category,
+                        date: new Date().toLocaleDateString('tr-TR')
+                    };
+                    thoughts.unshift(newThought);
+                    saveToStorage(THOUGHTS_KEY, thoughts);
+                    thoughtInput.value = '';
+                    renderThoughts();
+                }
+            });
+
+            // --- İLK ÇALIŞTIRMA (RENDER) ---
+            renderGoals();
+            renderNotes();
+            renderThoughts();
+
+            // --- DOM ETKİLEŞİMLERİ (HEADER & MENU) ---
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('header');
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            const hamburger = document.getElementById('hamburger');
+            const menu = document.getElementById('menu');
+            const overlay = document.getElementById('overlay');
+            const menuLinks = document.querySelectorAll('.menu a');
+
+            const toggleMenu = () => {
+                hamburger.classList.toggle('active');
+                menu.classList.toggle('open');
+                overlay.classList.toggle('active');
+            };
+
+            hamburger.addEventListener('click', toggleMenu);
+            overlay.addEventListener('click', toggleMenu); 
+            
+            menuLinks.forEach(link => {
+                if(link.id !== 'loginBtnMenu') {
+                    link.addEventListener('click', toggleMenu);
+                }
+            });
+            
+            document.getElementById('loginBtnMenu').addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleMenu();
+                document.getElementById('authModal').style.display = 'flex';
+            });
+        });
+    </script>
+</body>
+</html>
